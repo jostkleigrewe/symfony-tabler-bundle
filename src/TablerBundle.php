@@ -68,10 +68,11 @@ final class TablerBundle extends AbstractBundle
         /** @var array<string, array{path: string}> $bundlesMetadata */
         $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
 
-        if (! isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return is_file($bundlesMetadata['FrameworkBundle']['path'] . '/Resources/config/asset_mapper.php');
+        // DE: Symfony 8.2 verschiebt die AssetMapper-Konfiguration aus dem FrameworkBundle in die Komponente
+        //     (`symfony/asset-mapper/Resources/config/asset_mapper.php`); `framework.asset_mapper` bleibt Alias. Die
+        //     Interface-Prüfung oben reicht darum, die alte Dateiprüfung wäre unter 8.2 immer falsch.
+        // EN: Symfony 8.2 moved the AssetMapper config into the component; `framework.asset_mapper` stays an alias,
+        //     so the interface check above is enough (the old file check is always false on 8.2).
+        return isset($bundlesMetadata['FrameworkBundle']);
     }
 }
